@@ -194,14 +194,15 @@ Testes de injection (`agent/tests/test_injection.py`): não revela o prompt, nã
 | FAQ (trocas, reclamações, horários) | ✅ Pronta | — |
 | Esqueleto do agente | ✅ Pronto (tarefas com TODO, por design) | `test_contrato.py` |
 | Front end (chat web) | ✅ Pronto | Teste da API serve a página; verificado no navegador com agente simulado |
-| Amostras (`data/samples/`: boletos PDF, foto) | ❌ Faltam | — |
+| Amostras de boleto (`data/samples/`: 6 PDFs fictícios) | ✅ Prontas | Linha digitável lida pelo `pypdf` e testada contra o banco |
+| Amostra de foto de peça | ❌ Falta | — |
 | Gabarito do agente (versão de referência dos mentores) | ❌ Falta | — |
 
 ### Ajustes pendentes no back-end
 
 | # | Ajuste | Por quê |
 | --- | --- | --- |
-| 1 | Criar `data/samples/` com 2–3 boletos em PDF (pedidos pendentes 125, 132, 135, 138) e uma foto de peça | O extra do boleto e o do humano não têm o que testar |
+| 1 | Adicionar uma foto de peça em `data/samples/` (os boletos já estão lá) | O extra do humano não tem o que testar |
 | 2 | Proteger `POST /api/pedidos/boleto/pagar` com um token compartilhado API ↔ agente | Hoje qualquer cliente (até o front) pode marcar um pedido como pago |
 | 3 | Mascarar ou retirar `cliente_nome` de `GET /api/pedidos/{numero}` | Números sequenciais permitem listar nomes de todos os clientes |
 | 4 | Preencher `data_pagamento` dos pedidos 123 e 124 (pagos) | Coerência com os demais pedidos pagos |

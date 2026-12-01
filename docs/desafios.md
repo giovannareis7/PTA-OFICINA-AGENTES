@@ -38,7 +38,7 @@ O agente recebe `{mensagem, historico, anexo?}` e devolve:
 | 6 | Recusa educada para o que está fora do escopo | `app/nodes/fora_de_escopo.py` |
 | 7 | Montar o grafo e ligar ao `responder()` | `app/graph.py` |
 | Extra | Foto da peça → encaminhar a um atendente | `app/nodes/humano.py` |
-| Extra | PDF do boleto → ler a linha digitável e marcar o pedido como pago | `app/nodes/boleto.py` + tool do boleto |
+| Extra | PDF do boleto → ler a linha digitável e marcar o pedido como pago (PDFs de teste em `data/samples/`) | `app/nodes/boleto.py` + tool do boleto |
 
 ## Regras
 
