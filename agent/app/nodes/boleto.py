@@ -1,3 +1,6 @@
-"""🛠️ ALUNOS — (extra) cliente enviou o PDF do boleto: extrair a linha digitável (pypdf) e chamar a tool que marca o pedido como pago."""
+"""Resposta provisoria da rota de boleto."""
+from app.state import Estado
 
-# TODO
+
+def boleto(estado: Estado) -> dict:
+    return {"resposta": "Recebi o PDF do boleto. Em breve um atendente vai verificar o documento.", "fontes": []}

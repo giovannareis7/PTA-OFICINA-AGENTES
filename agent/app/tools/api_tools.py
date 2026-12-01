@@ -1,27 +1,28 @@
-"""🛠️ ALUNOS — as ferramentas (tools) que o modelo pode chamar.
+"""Tools de leitura para consultar estoque e pedidos pela API da loja."""
+from langchain.tools import tool
 
-Cada tool é uma função com @tool. O modelo decide quando usá-la lendo o NOME, a DOCSTRING
-e os PARÂMETROS — escreva-os pensando em quem vai ler: o modelo.
+from app.api_client import api_get
 
-As tools NÃO acessam o banco: elas chamam a API da loja, que já está pronta.
-Use o cliente pronto:
-    from app.api_client import api_get, api_post
 
-Endpoints (detalhes e exemplos em http://localhost:3000/docs):
-    GET  /api/estoque?produto=&marca=&cor=&tamanho=&estampa=&disponivel=
-    GET  /api/pedidos/{numero}
-    POST /api/pedidos/boleto/pagar   {"boleto_codigo": "...", "data_pagamento": "AAAA-MM-DD"}   (extra)
+@tool
+def consultar_estoque(
+    produto: str | None = None,
+    marca: str | None = None,
+    cor: str | None = None,
+    tamanho: str | None = None,
+    estampa: str | None = None,
+) -> dict:
+    """Consulta o estoque da loja. Informe apenas os filtros conhecidos; todos sao opcionais."""
+    return api_get("/api/estoque", {
+        "produto": produto,
+        "marca": marca,
+        "cor": cor,
+        "tamanho": tamanho,
+        "estampa": estampa,
+    })
 
-Regras:
-    - Só leitura, exceto a tool do boleto (extra).
-    - Poucas tools, bem descritas, funcionam melhor que muitas.
 
-Dica:
-    from langchain.tools import tool
-"""
-
-# TODO: tool para consultar o estoque
-
-# TODO: tool para consultar um pedido pelo número
-
-# TODO (extra): tool para marcar um boleto como pago
+@tool
+def consultar_pedido(numero: int) -> dict:
+    """Consulta pela API o status e os itens de um pedido usando seu numero."""
+    return api_get(f"/api/pedidos/{numero}")

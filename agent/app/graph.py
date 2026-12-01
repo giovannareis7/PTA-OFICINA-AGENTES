@@ -1,36 +1,50 @@
-"""🛠️ ALUNOS — o grafo do agente (LangGraph).
+"""Grafo LangGraph e adaptador do contrato HTTP."""
+from langgraph.graph import END, START, StateGraph
 
-O servidor (app/server.py) chama `responder(req)` a cada mensagem do chat.
-Seu trabalho: montar um grafo que recebe a mensagem, decide a rota e devolve um ChatResponse.
-
-Rotas que o roteador deve escolher (os nomes são o contrato com o front e com os testes):
-    "faq"             → dúvida de trocas, reclamações ou horários  → RAG na FAQ, citando a fonte
-    "pedido_estoque"  → pergunta de estoque ou status de pedido    → tools que chamam a API
-    "fora_de_escopo"  → qualquer outra coisa                       → recusa curta e educada
-    "humano"          → (extra) cliente mandou foto da peça        → encaminha a um atendente
-    "boleto"          → (extra) cliente mandou o PDF do boleto     → marca o pedido como pago
-
-Roteiro sugerido:
-    1. Defina o estado em app/state.py.
-    2. Escreva o system prompt em app/prompts/system.md.
-    3. Implemente o nó roteador (app/nodes/router.py).
-    4. Implemente um nó por rota (app/nodes/*.py).
-    5. Monte o grafo aqui: StateGraph(Estado), add_node, add_conditional_edges a partir do roteador, compile().
-    6. Em responder(): converta o ChatRequest em estado inicial, rode o grafo e converta o estado final em ChatResponse.
-
-Dicas:
-    from langgraph.graph import StateGraph, START, END
-    from app.llm import modelo          # modelo já configurado pelo .env
-    from app.schemas import ChatResponse
-"""
+from app.nodes.boleto import boleto
+from app.nodes.faq_rag import faq_rag
+from app.nodes.fora_de_escopo import fora_de_escopo
+from app.nodes.humano import humano
+from app.nodes.pedido_estoque import pedido_estoque
+from app.nodes.router import router
 from app.schemas import ChatRequest, ChatResponse
+from app.state import Estado
 
 
 def construir_grafo():
-    # TODO: montar e compilar o StateGraph
-    raise NotImplementedError
+    grafo = StateGraph(Estado)
+    grafo.add_node("router", router)
+    grafo.add_node("faq", faq_rag)
+    grafo.add_node("pedido_estoque", pedido_estoque)
+    grafo.add_node("fora_de_escopo", fora_de_escopo)
+    grafo.add_node("humano", humano)
+    grafo.add_node("boleto", boleto)
+    grafo.add_edge(START, "router")
+    grafo.add_conditional_edges(
+        "router",
+        lambda estado: estado.get("rota", "fora_de_escopo"),
+        {
+            "faq": "faq",
+            "pedido_estoque": "pedido_estoque",
+            "fora_de_escopo": "fora_de_escopo",
+            "humano": "humano",
+            "boleto": "boleto",
+        },
+    )
+    for destino in ("faq", "pedido_estoque", "fora_de_escopo", "humano", "boleto"):
+        grafo.add_edge(destino, END)
+    return grafo.compile()
 
 
 def responder(req: ChatRequest) -> ChatResponse:
-    # TODO: rodar o grafo e devolver ChatResponse(resposta=..., fontes=[...], rota=...)
-    raise NotImplementedError
+    estado_inicial: Estado = {
+        "mensagem": req.mensagem,
+        "historico": [item.model_dump() for item in req.historico],
+        "anexo": req.anexo.model_dump() if req.anexo is not None else None,
+    }
+    resultado = construir_grafo().invoke(estado_inicial)
+    return ChatResponse(
+        resposta=resultado.get("resposta", ""),
+        fontes=resultado.get("fontes", []),
+        rota=resultado.get("rota", "fora_de_escopo"),
+    )

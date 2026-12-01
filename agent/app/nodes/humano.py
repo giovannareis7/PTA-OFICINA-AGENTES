@@ -1,3 +1,9 @@
-"""🛠️ ALUNOS — (extra) cliente enviou foto da peça: não tente analisar; avise que um atendente humano vai responder."""
+"""Encaminha fotos para analise de um atendente."""
+from app.state import Estado
 
-# TODO
+
+def humano(estado: Estado) -> dict:
+    return {
+        "resposta": "Recebi a foto. Um atendente vai analisa-la e retornar para voce.",
+        "fontes": [],
+    }

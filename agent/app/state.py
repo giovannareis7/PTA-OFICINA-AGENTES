@@ -1,14 +1,10 @@
-"""🛠️ ALUNOS — o estado que circula pelos nós do grafo.
+from typing import TypedDict
 
-Pense no que cada nó precisa ler e no que cada um escreve. Por exemplo:
-    - a mensagem do cliente e o histórico da conversa
-    - o anexo (se houver)
-    - a rota escolhida pelo roteador
-    - a resposta final e as fontes usadas
 
-Dica:
-    from typing import TypedDict
-    class Estado(TypedDict): ...
-"""
-
-# TODO: definir o Estado
+class Estado(TypedDict, total=False):
+    mensagem: str
+    historico: list[dict]
+    anexo: dict | None
+    rota: str
+    resposta: str
+    fontes: list[str]
